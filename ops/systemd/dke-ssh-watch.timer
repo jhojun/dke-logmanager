@@ -1,0 +1,10 @@
+[Unit]
+Description=Verify nine SSH endpoints every five minutes
+
+[Timer]
+OnCalendar=*:0/5
+Persistent=true
+AccuracySec=3s
+
+[Install]
+WantedBy=timers.target

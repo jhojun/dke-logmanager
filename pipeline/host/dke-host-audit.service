@@ -1,0 +1,19 @@
+[Unit]
+Description=DKE host audit collection
+After=systemd-journald.service auditd.service
+
+[Service]
+Type=simple
+ExecStart=/opt/dke-logmanager/bin/auditbeat -e -c /etc/dke-logmanager/auditbeat.yml --path.home /opt/dke-logmanager --path.data /var/lib/dke-host-audit
+Restart=on-failure
+RestartSec=10s
+UMask=0027
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/log/dke-host-audit /var/lib/dke-host-audit
+CapabilityBoundingSet=CAP_AUDIT_READ CAP_DAC_READ_SEARCH CAP_SYS_PTRACE
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

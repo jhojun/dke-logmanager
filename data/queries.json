@@ -1,0 +1,262 @@
+[
+  {
+    "id": "q01",
+    "group": "literal",
+    "query": "x509: certificate signed by unknown authority",
+    "relevance": {
+      "trust": 3,
+      "expired": 1
+    }
+  },
+  {
+    "id": "q02",
+    "group": "literal",
+    "query": "Could not get lock /var/lib/dpkg/lock-frontend",
+    "relevance": {
+      "apt-lock": 3
+    }
+  },
+  {
+    "id": "q03",
+    "group": "literal",
+    "query": "Pathname to install is not absolute",
+    "relevance": {
+      "apt-path": 3
+    }
+  },
+  {
+    "id": "q04",
+    "group": "literal",
+    "query": "Incorrect sudo password",
+    "relevance": {
+      "sudo": 3,
+      "ssh-key": 1
+    }
+  },
+  {
+    "id": "q05",
+    "group": "literal",
+    "query": "registry.k8s.io i/o timeout",
+    "relevance": {
+      "registry": 3,
+      "image-tag": 1
+    }
+  },
+  {
+    "id": "q06",
+    "group": "literal",
+    "query": "certificate is not yet valid",
+    "relevance": {
+      "clock": 3,
+      "expired": 1
+    }
+  },
+  {
+    "id": "q07",
+    "group": "literal",
+    "query": "manifest unknown",
+    "relevance": {
+      "image-tag": 3,
+      "registry": 1
+    }
+  },
+  {
+    "id": "q08",
+    "group": "literal",
+    "query": "OOMKilled exit code 137",
+    "relevance": {
+      "oom": 3,
+      "crash": 1
+    }
+  },
+  {
+    "id": "q09",
+    "group": "literal",
+    "query": "Forbidden cannot list resource pods",
+    "relevance": {
+      "rbac": 3
+    }
+  },
+  {
+    "id": "q10",
+    "group": "literal",
+    "query": "NXDOMAIN",
+    "relevance": {
+      "dns": 3
+    }
+  },
+  {
+    "id": "q11",
+    "group": "natural",
+    "query": "다른 장비는 합류했는데 시계가 며칠 느린 두 장비만 들어오지 못한 이유",
+    "relevance": {
+      "clock": 3
+    }
+  },
+  {
+    "id": "q12",
+    "group": "natural",
+    "query": "주소에는 닿는데 관리 도구가 상대방의 신원을 보증한 곳을 믿지 못해",
+    "relevance": {
+      "trust": 3,
+      "expired": 1
+    }
+  },
+  {
+    "id": "q13",
+    "group": "natural",
+    "query": "한 서버에서 백그라운드 업데이트가 끝나기를 기다려야 설치할 수 있었던 일",
+    "relevance": {
+      "apt-lock": 3
+    }
+  },
+  {
+    "id": "q14",
+    "group": "natural",
+    "query": "내려받아 둔 설치 꾸러미 위치를 처음부터 적어야 했던 까닭",
+    "relevance": {
+      "apt-path": 3
+    }
+  },
+  {
+    "id": "q15",
+    "group": "natural",
+    "query": "원격 접속은 됐지만 관리자 자격 확인에서 자동 설치가 멈췄어",
+    "relevance": {
+      "sudo": 3,
+      "ssh-key": 1
+    }
+  },
+  {
+    "id": "q16",
+    "group": "natural",
+    "query": "필요한 컨테이너를 밖에서 제때 받지 못해 파일로 미리 나른 사례",
+    "relevance": {
+      "registry": 3,
+      "image-tag": 1
+    }
+  },
+  {
+    "id": "q17",
+    "group": "natural",
+    "query": "연산 도중 메모리가 모자라 프로세스가 강제로 사라졌어",
+    "relevance": {
+      "oom": 3,
+      "crash": 1
+    }
+  },
+  {
+    "id": "q18",
+    "group": "natural",
+    "query": "저장 공간을 배정받지 못한 작업이 시작 순서를 기다린다",
+    "relevance": {
+      "pvc": 3,
+      "disk": 1
+    }
+  },
+  {
+    "id": "q19",
+    "group": "natural",
+    "query": "서버에 파일을 더 쓸 자리가 없어 실행 중인 작업들이 쫓겨났어",
+    "relevance": {
+      "disk": 3,
+      "pvc": 1
+    }
+  },
+  {
+    "id": "q20",
+    "group": "natural",
+    "query": "앱은 떴는데 준비 확인을 통과하지 못해 요청을 못 받아",
+    "relevance": {
+      "probe": 3,
+      "crash": 1
+    }
+  },
+  {
+    "id": "q21",
+    "group": "mixed",
+    "query": "SN01 worker join 시점에 시간이 뒤처져 있었던 사건",
+    "relevance": {
+      "clock": 3,
+      "trust": 1
+    }
+  },
+  {
+    "id": "q22",
+    "group": "mixed",
+    "query": "client cert의 NotAfter가 지났을 때",
+    "relevance": {
+      "expired": 3,
+      "clock": 1
+    }
+  },
+  {
+    "id": "q23",
+    "group": "mixed",
+    "query": "apt가 다른 프로세스 때문에 install을 시작할 수 없대",
+    "relevance": {
+      "apt-lock": 3,
+      "apt-path": 1
+    }
+  },
+  {
+    "id": "q24",
+    "group": "mixed",
+    "query": "local deb 이름만 넘기니 설치 경로 오류",
+    "relevance": {
+      "apt-path": 3
+    }
+  },
+  {
+    "id": "q25",
+    "group": "mixed",
+    "query": "playbook에서 SSH는 되는데 become만 실패",
+    "relevance": {
+      "sudo": 3,
+      "ssh-key": 1
+    }
+  },
+  {
+    "id": "q26",
+    "group": "mixed",
+    "query": "registry는 응답하는데 tag에 해당하는 버전이 없어",
+    "relevance": {
+      "image-tag": 3,
+      "registry": 1
+    }
+  },
+  {
+    "id": "q27",
+    "group": "mixed",
+    "query": "ServiceAccount가 Pod 목록을 읽을 때 403",
+    "relevance": {
+      "rbac": 3
+    }
+  },
+  {
+    "id": "q28",
+    "group": "mixed",
+    "query": "컨테이너가 뜨고 곧 exit code 1, 반복 재시작",
+    "relevance": {
+      "crash": 3,
+      "probe": 1
+    }
+  },
+  {
+    "id": "q29",
+    "group": "mixed",
+    "query": "SSH 접속 전 단계에서 publickey 거절",
+    "relevance": {
+      "ssh-key": 3,
+      "sudo": 1
+    }
+  },
+  {
+    "id": "q30",
+    "group": "mixed",
+    "query": "서비스 이름으로 연결할 때 no such host",
+    "relevance": {
+      "dns": 3
+    }
+  }
+]

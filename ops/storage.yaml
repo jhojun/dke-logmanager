@@ -1,0 +1,68 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: es-data}
+spec:
+  volumeName: dke-logmanager-es-sn01
+  storageClassName: ""
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 16Gi}}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: assets}
+spec:
+  volumeName: dke-logmanager-assets-sn01
+  storageClassName: ""
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 8Gi}}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: project-ingress}
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{podSelector: {}}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: es}
+spec:
+  selector: {app: dke-elasticsearch}
+  ports: [{name: http, port: 9200}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: es}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: dke-elasticsearch}}
+  template:
+    metadata: {labels: {app: dke-elasticsearch}}
+    spec:
+      automountServiceAccountToken: false
+      nodeSelector: {kubernetes.io/hostname: sn01}
+      securityContext: {runAsNonRoot: true, runAsUser: 1000, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: es
+          image: docker.elastic.co/elasticsearch/elasticsearch:9.5.7@sha256:8aa3b18f6a26880f4c2fa1ffb37a48213e201b0b6a1a47412c66b1f5d533de91
+          ports: [{containerPort: 9200}]
+          securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+          env:
+            - {name: discovery.type, value: single-node}
+            - {name: node.store.allow_mmap, value: "false"}
+            - {name: xpack.security.enabled, value: "true"}
+            - {name: xpack.security.enrollment.enabled, value: "false"}
+            - {name: xpack.security.http.ssl.enabled, value: "false"}
+            - {name: xpack.security.transport.ssl.enabled, value: "false"}
+            - {name: ES_JAVA_OPTS, value: "-Xms768m -Xmx768m"}
+            - {name: ELASTIC_PASSWORD, valueFrom: {secretKeyRef: {name: es-admin, key: password}}}
+          readinessProbe:
+            exec: {command: [bash, -c, 'curl -fsS -u "elastic:$ELASTIC_PASSWORD" http://127.0.0.1:9200/_cluster/health >/dev/null']}
+            periodSeconds: 10
+            timeoutSeconds: 5
+          resources: {requests: {cpu: 300m, memory: 1Gi}, limits: {cpu: "3", memory: 2304Mi}}
+          volumeMounts: [{name: data, mountPath: /usr/share/elasticsearch/data}]
+      volumes: [{name: data, persistentVolumeClaim: {claimName: es-data}}]

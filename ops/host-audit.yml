@@ -1,0 +1,38 @@
+- name: Install the independent DKE host audit reader
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Create project directories
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: directory
+        owner: root
+        group: "{{ item.group | default('root') }}"
+        mode: "{{ item.mode }}"
+      loop:
+        - {path: /opt/dke-logmanager/bin, mode: '0755'}
+        - {path: /etc/dke-logmanager, mode: '0755'}
+        - {path: /var/lib/dke-host-audit, mode: '0700'}
+        - {path: /var/log/dke-host-audit, group: adm, mode: '2750'}
+    - name: Install verified Auditbeat binary, configuration and unit
+      ansible.builtin.copy:
+        src: "{{ item.src }}"
+        dest: "{{ item.dest }}"
+        owner: root
+        group: root
+        mode: "{{ item.mode }}"
+      loop:
+        - {src: "{{ lookup('env','HOME') }}/.cache/dke-logmanager/downloads/pinned-auditbeat", dest: /opt/dke-logmanager/bin/auditbeat, mode: '0755'}
+        - {src: ../pipeline/host/auditbeat.yml, dest: /etc/dke-logmanager/auditbeat.yml, mode: '0644'}
+        - {src: ../pipeline/host/dke-host-audit.service, dest: /etc/systemd/system/dke-host-audit.service, mode: '0644'}
+      register: installed
+    - name: Validate the signed distribution's configuration
+      ansible.builtin.command: /opt/dke-logmanager/bin/auditbeat test config -c /etc/dke-logmanager/auditbeat.yml --path.home /opt/dke-logmanager --path.data /var/lib/dke-host-audit
+      changed_when: false
+    - name: Enable host collection
+      ansible.builtin.systemd:
+        daemon_reload: true
+        name: dke-host-audit
+        enabled: true
+        state: "{{ 'restarted' if installed.changed else 'started' }}"

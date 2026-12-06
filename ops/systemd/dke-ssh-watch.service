@@ -1,0 +1,9 @@
+[Unit]
+Description=DKE verified SSH availability from MN
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/.config/dke-logmanager/ssh-watch.env
+ExecStart=/usr/bin/python3 %h/.local/share/dke-logmanager/bin/ssh_watch.py
+UMask=0077
+TimeoutStartSec=180

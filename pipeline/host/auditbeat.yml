@@ -1,0 +1,27 @@
+auditbeat.modules:
+  - module: auditd
+    socket_type: multicast
+    resolve_ids: true
+    include_raw_message: false
+  - module: file_integrity
+    paths: [/etc, /usr/bin, /usr/sbin, /usr/local/bin, /usr/local/sbin]
+    recursive: true
+    scan_at_start: true
+    scan_rate_per_sec: 12 MiB
+    hash_types: [sha256]
+  - module: system
+    datasets: [host, login, package, process, user]
+    period: 5s
+    state.period: 12h
+    user.detect_password_changes: false
+processors:
+  - include_fields:
+      fields: [event.action, event.type, event.category, event.dataset, event.kind, event.outcome, event.id, host.name, host.id, host.boot.id, auditd.session, auditd.sequence, auditd.message_type, auditd.data.terminal, auditd.data.tty, user.id, user.name, user.audit.id, user.audit.name, user.target.name, user.effective.name, process.name, process.executable, process.pid, process.parent.pid, process.working_directory, source.ip, source.port, destination.ip, destination.port, network.transport, system.audit.login.tty, system.audit.login.remote_address, file.path, file.hash.sha256, file.type, package.name, package.version]
+output.file:
+  path: /var/log/dke-host-audit
+  filename: auditbeat
+  rotate_every_kb: 16384
+  number_of_files: 8
+  permissions: 0640
+logging.to_files: false
+monitoring.enabled: false

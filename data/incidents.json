@@ -1,0 +1,265 @@
+[
+  {
+    "id": "clock",
+    "kind": "observed",
+    "title": "워커 시각 지연으로 kubeadm 가입 지연",
+    "symptom": "SN01·SN02에서 컨트롤 플레인 인증서의 유효 시작 시각이 아직 오지 않은 것으로 판단했다. 다른 워커 6대는 먼저 가입했다.",
+    "action": "NTP 동기화된 MN 시각을 기준으로 뒤처진 두 워커를 보정했다. 두 노드의 join 완료와 Ready를 확인했다.",
+    "codes": [
+      "certificate is not yet valid",
+      "NTP",
+      "kubeadm join",
+      "clock skew"
+    ],
+    "evidence": {
+      "source": "운영 경험을 익명화한 평가용 요약",
+      "excerpt": "두 워커의 시각을 동기화한 뒤 클러스터 가입과 Ready 전환을 확인했다."
+    }
+  },
+  {
+    "id": "trust",
+    "kind": "observed",
+    "title": "기존 kubeconfig가 API 서버 인증기관을 신뢰하지 못함",
+    "symptom": "관리 노드의 운영 계정 설정으로 조회할 때 API 서버 인증서 신뢰 검증이 실패했다. 주소에 접속할 수 있어도 인증기관이 일치해야 한다.",
+    "action": "운영자 터미널에서 승인된 admin.conf로 인벤토리를 확인했다. 클라이언트의 CA와 접속 대상을 재확인한다.",
+    "codes": [
+      "x509: certificate signed by unknown authority",
+      "CA",
+      "kubeconfig"
+    ],
+    "evidence": {
+      "source": "운영 경험을 익명화한 평가용 요약",
+      "excerpt": "운영 계정의 kubeconfig와 승인된 관리 컨텍스트에서 인증서 검증 결과가 달랐다."
+    }
+  },
+  {
+    "id": "registry",
+    "kind": "observed",
+    "title": "Kubernetes 이미지 레지스트리 연결 시간 초과",
+    "symptom": "재설치 준비 중 이미지 다운로드가 시간 안에 끝나지 않았다. 패키지 경로와 이미지 레지스트리 경로의 도달성은 달랐다.",
+    "action": "접근 가능한 공식 리전 경로에서 이미지 아카이브를 준비하고 체크섬 검증 후 전용 containerd에 가져왔다.",
+    "codes": [
+      "i/o timeout",
+      "registry.k8s.io",
+      "image pull",
+      "images import"
+    ],
+    "evidence": {
+      "source": "운영 경험을 익명화한 평가용 요약",
+      "excerpt": "이미지 가져오기 지연을 확인한 뒤 접근 가능한 공식 레지스트리와 파일 체크섬으로 배포 자료를 준비했다."
+    }
+  },
+  {
+    "id": "apt-lock",
+    "kind": "observed",
+    "title": "SN06 자동 업데이트가 dpkg 잠금을 점유",
+    "symptom": "SN06에서 unattended-upgr가 dpkg frontend lock을 보유해 패키지 설치가 실패했다.",
+    "action": "기존 업데이트가 끝나기를 기다리도록 apt에 잠금 대기 시간을 설정한 뒤 설치를 재개했다.",
+    "codes": [
+      "Could not get lock /var/lib/dpkg/lock-frontend",
+      "unattended-upgr",
+      "DPkg::Lock::Timeout"
+    ],
+    "evidence": {
+      "source": "운영 경험을 익명화한 평가용 요약",
+      "excerpt": "자동 패키지 갱신이 끝날 때까지 잠금을 기다린 뒤 설치를 재개했다."
+    }
+  },
+  {
+    "id": "apt-path",
+    "kind": "observed",
+    "title": "로컬 deb 패키지의 상대 경로를 apt가 거절",
+    "symptom": "여러 워커에서 오프라인 패키지 파일을 설치할 때 Pathname to install is not absolute 오류가 발생했다.",
+    "action": "설치할 deb 파일을 절대 경로로 넘긴 후 작업을 재개했다.",
+    "codes": [
+      "Internal Error",
+      "Pathname to install is not absolute",
+      "cri-tools",
+      ".deb"
+    ],
+    "evidence": {
+      "source": "운영 경험을 익명화한 평가용 요약",
+      "excerpt": "오프라인 패키지의 절대 경로를 사용해 설치를 재개했다."
+    }
+  },
+  {
+    "id": "sudo",
+    "kind": "observed",
+    "title": "Ansible become 단계의 sudo 인증 실패",
+    "symptom": "SSH로 접속한 워커에서도 관리자 권한 상승 단계가 Incorrect sudo password로 끝났다.",
+    "action": "운영자가 터미널의 become 프롬프트에서 인증한 뒤 사전 점검부터 다시 실행했다.",
+    "codes": [
+      "Incorrect sudo password",
+      "BECOME password",
+      "Ansible",
+      "privilege escalation"
+    ],
+    "evidence": {
+      "source": "운영 경험을 익명화한 평가용 요약",
+      "excerpt": "자동화 실행 시 권한 상승 인증이 실패했다. 운영자 터미널에서 다시 인증한 뒤 실행했다."
+    }
+  },
+  {
+    "id": "expired",
+    "kind": "synthetic",
+    "title": "만료된 API 클라이언트 인증서",
+    "symptom": "예시에서 관리 도구의 클라이언트 인증서 종료 시각이 현재 시각보다 앞서 API 인증이 실패한다.",
+    "action": "클라이언트 인증서 만료일을 확인하고 승인된 절차로 갱신한 뒤 재검증한다.",
+    "codes": [
+      "certificate has expired",
+      "NotAfter",
+      "client certificate"
+    ],
+    "evidence": {
+      "source": "직접 작성한 합성 장애 시나리오",
+      "excerpt": "가상 사례. 예시에서 관리 도구의 클라이언트 인증서 종료 시각이 현재 시각보다 앞서 API 인증이 실패한다. 클라이언트 인증서 만료일을 확인하고 승인된 절차로 갱신한 뒤 재검증한다."
+    }
+  },
+  {
+    "id": "dns",
+    "kind": "synthetic",
+    "title": "클러스터 DNS에서 서비스 이름 조회 실패",
+    "symptom": "예시에서 애플리케이션이 서비스 이름을 DNS로 해석하지 못한다. IP 경로와 이름 해석 결과를 따로 확인한다.",
+    "action": "CoreDNS Pod와 서비스 엔드포인트 및 질의 이름을 확인한다.",
+    "codes": [
+      "NXDOMAIN",
+      "no such host",
+      "CoreDNS",
+      "SERVFAIL"
+    ],
+    "evidence": {
+      "source": "직접 작성한 합성 장애 시나리오",
+      "excerpt": "가상 사례. 예시에서 애플리케이션이 서비스 이름을 DNS로 해석하지 못한다. IP 경로와 이름 해석 결과를 따로 확인한다. CoreDNS Pod와 서비스 엔드포인트 및 질의 이름을 확인한다."
+    }
+  },
+  {
+    "id": "image-tag",
+    "kind": "synthetic",
+    "title": "잘못된 이미지 태그로 Pod 이미지 다운로드 실패",
+    "symptom": "예시에서 레지스트리에 도달하지만 요청한 이미지 버전의 manifest가 없다.",
+    "action": "워크로드의 이미지 참조와 레지스트리에 존재하는 태그·다이제스트를 대조한다.",
+    "codes": [
+      "manifest unknown",
+      "ImagePullBackOff",
+      "ErrImagePull",
+      "tag"
+    ],
+    "evidence": {
+      "source": "직접 작성한 합성 장애 시나리오",
+      "excerpt": "가상 사례. 예시에서 레지스트리에 도달하지만 요청한 이미지 버전의 manifest가 없다. 워크로드의 이미지 참조와 레지스트리에 존재하는 태그·다이제스트를 대조한다."
+    }
+  },
+  {
+    "id": "rbac",
+    "kind": "synthetic",
+    "title": "서비스 계정의 Pod 조회 권한 부족",
+    "symptom": "예시에서 Kubernetes API는 요청자를 인증했지만 서비스 계정에 Pod 목록 권한이 없다.",
+    "action": "대상 네임스페이스의 RoleBinding과 pods/list 권한을 확인한다.",
+    "codes": [
+      "Forbidden",
+      "cannot list resource",
+      "RBAC",
+      "403"
+    ],
+    "evidence": {
+      "source": "직접 작성한 합성 장애 시나리오",
+      "excerpt": "가상 사례. 예시에서 Kubernetes API는 요청자를 인증했지만 서비스 계정에 Pod 목록 권한이 없다. 대상 네임스페이스의 RoleBinding과 pods/list 권한을 확인한다."
+    }
+  },
+  {
+    "id": "crash",
+    "kind": "synthetic",
+    "title": "애플리케이션 설정 오류로 컨테이너가 반복 재시작",
+    "symptom": "예시에서 프로세스가 시작 직후 종료되고 컨테이너가 재시작 대기에 들어간다.",
+    "action": "이전 컨테이너의 종료 상태와 설정 누락 메시지를 확인한다.",
+    "codes": [
+      "CrashLoopBackOff",
+      "Back-off restarting failed container",
+      "exit code 1"
+    ],
+    "evidence": {
+      "source": "직접 작성한 합성 장애 시나리오",
+      "excerpt": "가상 사례. 예시에서 프로세스가 시작 직후 종료되고 컨테이너가 재시작 대기에 들어간다. 이전 컨테이너의 종료 상태와 설정 누락 메시지를 확인한다."
+    }
+  },
+  {
+    "id": "oom",
+    "kind": "synthetic",
+    "title": "컨테이너 메모리 한도 초과로 종료",
+    "symptom": "예시에서 컨테이너가 메모리 제한을 넘어 OOMKilled 상태와 종료 코드 137을 남긴다.",
+    "action": "종료 사유와 메모리 부하를 확인한 뒤 애플리케이션 사용량과 한도를 검토한다.",
+    "codes": [
+      "OOMKilled",
+      "exit code 137",
+      "memory limit"
+    ],
+    "evidence": {
+      "source": "직접 작성한 합성 장애 시나리오",
+      "excerpt": "가상 사례. 예시에서 컨테이너가 메모리 제한을 넘어 OOMKilled 상태와 종료 코드 137을 남긴다. 종료 사유와 메모리 부하를 확인한 뒤 애플리케이션 사용량과 한도를 검토한다."
+    }
+  },
+  {
+    "id": "disk",
+    "kind": "synthetic",
+    "title": "노드 디스크 부족으로 Pod 축출",
+    "symptom": "예시에서 노드의 여유 디스크가 부족해 kubelet이 DiskPressure를 표시하고 Pod을 축출한다.",
+    "action": "노드 파일시스템 여유 용량, inode 및 kubelet 축출 이벤트를 확인한다.",
+    "codes": [
+      "DiskPressure",
+      "Evicted",
+      "ephemeral-storage"
+    ],
+    "evidence": {
+      "source": "직접 작성한 합성 장애 시나리오",
+      "excerpt": "가상 사례. 예시에서 노드의 여유 디스크가 부족해 kubelet이 DiskPressure를 표시하고 Pod을 축출한다. 노드 파일시스템 여유 용량, inode 및 kubelet 축출 이벤트를 확인한다."
+    }
+  },
+  {
+    "id": "pvc",
+    "kind": "synthetic",
+    "title": "볼륨 바인딩 지연으로 워크로드가 Pending",
+    "symptom": "예시에서 요구한 스토리지 클래스나 접근 모드에 맞는 볼륨이 없어 Pod을 배치하지 못한다.",
+    "action": "PVC 이벤트, StorageClass와 사용 가능한 PV의 용량·접근 모드를 대조한다.",
+    "codes": [
+      "unbound immediate PersistentVolumeClaims",
+      "FailedScheduling",
+      "StorageClass"
+    ],
+    "evidence": {
+      "source": "직접 작성한 합성 장애 시나리오",
+      "excerpt": "가상 사례. 예시에서 요구한 스토리지 클래스나 접근 모드에 맞는 볼륨이 없어 Pod을 배치하지 못한다. PVC 이벤트, StorageClass와 사용 가능한 PV의 용량·접근 모드를 대조한다."
+    }
+  },
+  {
+    "id": "probe",
+    "kind": "synthetic",
+    "title": "준비 상태 점검 실패로 서비스 대상에서 제외",
+    "symptom": "예시에서 컨테이너 프로세스가 실행 중이어도 readiness HTTP 점검이 실패한다.",
+    "action": "검사 경로와 포트 및 서비스 엔드포인트를 확인한다.",
+    "codes": [
+      "Readiness probe failed",
+      "HTTP probe failed",
+      "503"
+    ],
+    "evidence": {
+      "source": "직접 작성한 합성 장애 시나리오",
+      "excerpt": "가상 사례. 예시에서 컨테이너 프로세스가 실행 중이어도 readiness HTTP 점검이 실패한다. 검사 경로와 포트 및 서비스 엔드포인트를 확인한다."
+    }
+  },
+  {
+    "id": "ssh-key",
+    "kind": "synthetic",
+    "title": "SSH 공개키 인증 거절",
+    "symptom": "예시에서 SSH가 관리자 권한 상승 이전에 사용자 키를 받아들이지 않는다.",
+    "action": "대상 사용자, 등록된 공개키와 SSH 에이전트의 키 지문을 대조한다.",
+    "codes": [
+      "Permission denied (publickey)",
+      "Failed publickey",
+      "ssh-agent"
+    ],
+    "evidence": {
+      "source": "직접 작성한 합성 장애 시나리오",
+      "excerpt": "가상 사례. 예시에서 SSH가 관리자 권한 상승 이전에 사용자 키를 받아들이지 않는다. 대상 사용자, 등록된 공개키와 SSH 에이전트의 키 지문을 대조한다."
+    }
+  }
+]
